@@ -113,8 +113,18 @@ export class BalanceManager extends EventEmitter {
         return exchangeBalances.balances.get(currency) || null;
     }
 
-    public getAllBalances(): Map<string, ExchangeBalances> {
-        return this.balances;
+    public getAllBalances(): {
+        exchange: string;
+        balances: Balance[];
+        lastUpdate: number;
+    }[] {
+        const balances = Array.from(this.balances.values());
+
+        return balances.map(item => ({
+            exchange: item.exchange,
+            balances: Array.from(item.balances.values()),
+            lastUpdate: item.lastUpdate,
+        }));
     }
 
     public hasAvailableBalance(

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+<div class="container">
+    <h1>🤖 ArbitBot Dashboard</h1>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="status-label">Status</div>
+            <div class="status-value" id="status">—</div>
+        </div>
+        <div class="status-item">
+            <div class="status-label">Daily Trades</div>
+            <div class="status-value" id="dailyTrades">—</div>
+        </div>
+        <div class="status-item">
+            <div class="status-label">Daily P&L</div>
+            <div class="status-value" id="dailyPnL">—</div>
+        </div>
+        <div class="status-item">
+            <div class="status-label">Active Trades</div>
+            <div class="status-value" id="activeTrades">—</div>
+        </div>
+        <div class="status-item">
+            <div class="status-label">Success Rate</div>
+            <div class="status-value" id="successRate">—</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>💰 Balances</h2>
+            <div id="balances" class="loading">Loading balances...</div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Statistics</h2>
+            <div id="statistics">
+                <div class="metric">
+                    <span class="metric-label">Total Trades</span>
+                    <span class="metric-value" id="totalTrades">—</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Completed</span>
+                    <span class="metric-value profit" id="completedTrades">—</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Failed</span>
+                    <span class="metric-value loss" id="failedTrades">—</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Profit</span>
+                    <span class="metric-value profit" id="totalProfit">—</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Avg Execution Time</span>
+                    <span class="metric-value" id="avgExecTime">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>🎯 Live Opportunities</h2>
+            <div id="opportunities" class="opportunities loading">
+                Waiting for opportunities...
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Recent Trades</h2>
+            <div id="trades" class="trades loading">
+                Waiting for trades...
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="enable" onclick="enableTrading()">
+            ▶️ Enable Trading
+        </button>
+        <button class="disable" onclick="disableTrading()">
+            ⏸️ Disable Trading
+        </button>
+    </div>
+</div>
+
+<script>
+    window.CONFIG = {
+        apiBase: '<%= apiBase %>',
+        wsUrl: '<%= wsUrl %>'
+    };
+</script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

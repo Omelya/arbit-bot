@@ -3,6 +3,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { config } from 'dotenv';
 import { createChildLogger } from './utils/logger';
+import path from 'path';
 
 import { ArbitrageService } from './services/ArbitrageService';
 import { WebSocketService } from './services/WebSocketService';
@@ -44,6 +45,10 @@ class ArbitBotServer {
     }
 
     private setupMiddleware(): void {
+        this.app.set('view engine', 'ejs');
+        this.app.set('views', path.join(__dirname, 'views'));
+
+        this.app.use(express.static(path.join(__dirname, 'public')));
         this.app.use(cors());
         this.app.use(morgan('combined'));
         this.app.use(express.json());
@@ -97,10 +102,10 @@ class ArbitBotServer {
         });
 
         this.app.get('/', (_, res) => {
-            res.render('index', {
-                title: 'ArbitBot - Crypto Arbitrage Scanner',
-                wsPort: process.env.WEBSOCKET_PORT,
-                apiBase: '/api'
+            res.render('dashboard', {
+                title: 'ArbitBot Dashboard',
+                apiBase: `http://${process.env.API_HOST}:${process.env.API_PORT}`,
+                wsUrl: `ws://${process.env.API_HOST}:${process.env.WEBSOCKET_PORT}`
             });
         });
 
