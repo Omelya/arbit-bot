@@ -500,6 +500,7 @@ export class ArbitrageService extends EventEmitter {
         }
 
         this.opportunities.set(opportunity.id, opportunity);
+        this.emit('sendOpportunityNotification', opportunity);
 
         const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
         for (const [id, opp] of this.opportunities) {

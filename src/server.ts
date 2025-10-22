@@ -17,6 +17,8 @@ import { ProfitConfig } from './config/profit';
 import { TriangularConfig } from './types/triangular';
 import { AutoTradingService } from './services/trading/AutoTradingService';
 import { TradingConfiguration } from './config/trading';
+import {TelegramNotificationService} from "./services/notification/TelegramNotificationService";
+import {TelegramConfig} from "./config/telegram";
 
 config();
 
@@ -31,6 +33,7 @@ class ArbitBotServer {
     private triangularService?: TriangularBybitService;
     private wsService?: WebSocketService;
     private autoTradingService?: AutoTradingService;
+    private telegramNotificationService?: TelegramNotificationService;
 
     constructor() {
         this.app = express();
@@ -74,6 +77,7 @@ class ArbitBotServer {
         this.arbitrageService = new ArbitrageService(crossConfig);
         this.triangularService = new TriangularBybitService(triangularConfig);
         this.wsService = new WebSocketService(Number(process.env.WEBSOCKET_PORT));
+        this.telegramNotificationService = new TelegramNotificationService(TelegramConfig);
 
         this.autoTradingService = new AutoTradingService(
             this.exchangeManager.ccxtExchanges,
@@ -173,12 +177,12 @@ class ArbitBotServer {
 
         this.arbitrageService!.on('opportunityFound', (opportunity) => {
             this.wsService!.broadcast('arbitrage_opportunity', opportunity);
-        });
-
-        this.arbitrageService!.on('opportunityFound', (opportunity) => {
-            this.wsService!.broadcast('arbitrage_opportunity', opportunity);
 
             this.autoTradingService!.handleCrossExchangeOpportunity(opportunity);
+        });
+
+        this.arbitrageService!.on('sendOpportunityNotification', (opportunity) => {
+            this.telegramNotificationService!.sendArbitrageNotification(opportunity);
         });
 
         this.triangularService!.on('triangularOpportunity', (opportunity) => {
@@ -232,7 +236,7 @@ class ArbitBotServer {
         } catch (error) {
             serverLogger.error({
                 msg: '❌ Failed to start server',
-                error
+                error,
             });
 
             process.exit(1);
@@ -284,7 +288,7 @@ class ArbitBotServer {
             serverLogger.error({
                 msg: '❌ Unhandled Rejection at',
                 error: reason,
-                promise
+                promise,
             });
 
             shutdown('unhandledRejection');

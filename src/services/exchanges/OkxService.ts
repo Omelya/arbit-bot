@@ -173,4 +173,12 @@ export class OkxService extends AbstractExchangeService {
         return symbol
             .replace('/', '-');
     }
+
+    protected setupPing(ws: WebSocket): void {
+        this.pingInterval = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send('ping');
+            }
+        }, 20000);
+    }
 }

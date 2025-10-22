@@ -9,7 +9,6 @@ const logger = createChildLogger(__filename);
 export class BybitService extends AbstractExchangeService {
     protected name: string = 'bybit';
     protected wsUrl: string = 'wss://stream.bybit.com/v5/public/spot';
-    private pingInterval: NodeJS.Timeout | null = null;
 
     protected handleMessage(data: any) {
         if (data.op || data.success !== undefined) {
@@ -83,7 +82,7 @@ export class BybitService extends AbstractExchangeService {
 
         logger.info(`📡 Subscribed to Bybit topics: ${allTopics.join(', ')}`);
 
-        this.setupBybitPing(ws);
+        this.setupPing(ws);
     }
 
     private handleSnapshot(symbol: string, data: BybitOrderBookTopic['data']): void {
@@ -197,7 +196,7 @@ export class BybitService extends AbstractExchangeService {
         return bybitSymbol;
     }
 
-    private setupBybitPing(ws: WebSocket): void {
+    protected setupPing(ws: WebSocket): void {
         if (this.pingInterval) {
             clearInterval(this.pingInterval);
         }

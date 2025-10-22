@@ -1,5 +1,3 @@
-import {ExchangeConfig} from "./exchange";
-
 export interface ArbitrageOpportunity {
     id: string;
     symbol: string;

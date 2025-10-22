@@ -137,28 +137,11 @@ export class CoinbaseService extends AbstractExchangeService {
         const subscribeMessage = {
             type: 'subscribe',
             product_ids: coinbaseProducts,
-            channels: ['ticker', 'level2_batch'],
+            channels: ['ticker', 'level2_batch', 'heartbeat'],
         };
 
         ws.send(JSON.stringify(subscribeMessage));
         logger.info(`📡 Subscribed to Coinbase products: ${coinbaseProducts.join(', ')}`);
-
-        this.setupHeartbeat(ws);
-    }
-
-    private setupHeartbeat(ws: WebSocket): void {
-        if (this.heartbeatInterval) {
-            clearInterval(this.heartbeatInterval);
-        }
-
-        this.heartbeatInterval = setInterval(() => {
-            if (ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({
-                    type: 'heartbeat',
-                    on: true
-                }));
-            }
-        }, 30000);
     }
 
     private normalizePrice(data: any): ExchangePrice | null {
@@ -194,5 +177,9 @@ export class CoinbaseService extends AbstractExchangeService {
         }
 
         await super.disconnect();
+    }
+
+    protected setupPing(ws: WebSocket) {
+
     }
 }

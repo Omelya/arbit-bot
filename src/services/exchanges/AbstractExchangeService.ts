@@ -17,6 +17,7 @@ export abstract class AbstractExchangeService extends EventEmitter {
     protected reconnectAttempts: number = 0;
     protected maxReconnectAttempts: number = 5;
     protected reconnectDelay: number = 5000;
+    protected pingInterval: NodeJS.Timeout | null = null;
 
     public constructor(
         public crossEnabled: boolean,
@@ -28,6 +29,8 @@ export abstract class AbstractExchangeService extends EventEmitter {
     protected abstract subscribeToSymbols(ws: WebSocket, symbols: string[]): void;
 
     protected abstract handleMessage(data: any): void;
+
+    protected abstract setupPing(ws: WebSocket): void;
 
     public async connectWebSockets(symbols: string[]): Promise<void> {
         if (this.isConnected) {
@@ -108,6 +111,7 @@ export abstract class AbstractExchangeService extends EventEmitter {
                 this.ws.on('close', (code, reason) => {
                     clearTimeout(connectionTimeout);
                     this.isConnected = false;
+                    this.clearIntervals();
                     logger.error(`❌ Disconnected from ${this.name} WebSocket (Code: ${code}, Reason: ${reason?.toString()})`);
 
                     if (this.reconnectAttempts < this.maxReconnectAttempts) {
@@ -259,5 +263,12 @@ export abstract class AbstractExchangeService extends EventEmitter {
     protected clearState(): void {
         this.orderBookStates.clear();
         this.lastEmit.clear();
+    }
+
+    protected clearIntervals() {
+        if (this.pingInterval) {
+            clearInterval(this.pingInterval);
+            this.pingInterval = null;
+        }
     }
 }

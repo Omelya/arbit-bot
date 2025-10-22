@@ -143,6 +143,8 @@ export class KrakenService extends AbstractExchangeService {
             }
         }
 
+        this.cleanCrossedLevels(state)
+
         state.timestamp = this.parseKrakenTimestamp(data.timestamp);
 
         this.emitOrderBookUpdate(symbol, state);
@@ -207,5 +209,38 @@ export class KrakenService extends AbstractExchangeService {
         }
 
         return time;
+    }
+
+    private cleanCrossedLevels(state: OrderBookState): void {
+        if (state.bids.size === 0 || state.asks.size === 0) return;
+
+        let bestBid = 0;
+        let bestAsk = Infinity;
+
+        for (const price of state.bids.keys()) {
+            if (price > bestBid) bestBid = price;
+        }
+
+        for (const price of state.asks.keys()) {
+            if (price < bestAsk) bestAsk = price;
+        }
+
+        if (bestBid < bestAsk) return;
+
+        for (const price of state.bids.keys()) {
+            if (price >= bestAsk) state.bids.delete(price);
+        }
+
+        for (const price of state.asks.keys()) {
+            if (price <= bestBid) state.asks.delete(price);
+        }
+    }
+
+    protected setupPing(ws: WebSocket): void {
+        this.pingInterval = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ method: 'ping' }));
+            }
+        }, 30000);
     }
 }

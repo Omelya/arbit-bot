@@ -29,6 +29,9 @@ declare global {
             OKX_API_KEY: string;
             OKX_SECRET: string;
             OKX_PASSPHRASE: string;
+            TELEGRAM_BOT_TOKEN: string;
+            TELEGRAM_ADMIN_ID: string;
+            TELEGRAM_POLLING: string;
         }
     }
 }

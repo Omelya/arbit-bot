@@ -221,6 +221,7 @@ export class BinanceService extends AbstractExchangeService {
         };
 
         ws.send(JSON.stringify(subscribeMessage));
+        this.setupPing(ws);
         logger.info(`📡 Subscribed to Binance streams: ${tickers.join(', ')}`);
     }
 
@@ -265,5 +266,11 @@ export class BinanceService extends AbstractExchangeService {
         super.clearState();
 
         this.orderBookBuffers.clear();
+    }
+
+    protected setupPing(ws: WebSocket): void {
+        ws.on('ping', (message: Buffer) => {
+            ws.pong(message);
+        });
     }
 }
